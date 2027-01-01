@@ -66,7 +66,7 @@ This list is taken from `data/pigments.js`, which the app reads. Numbers in brac
 3. ASTM D4303-10(2022), Standard Test Methods for Lightfastness of Colorants Used in Artists' Materials. ASTM International. The category limits are in section 8; the standard is sold, not free. https://store.astm.org/standards/d4303
 4. Agent of Deterioration: Light, Ultraviolet and Infrared. Stefan Michalski, Canadian Conservation Institute. https://www.canada.ca/en/conservation-institute/services/agents-deterioration/light.html
 5. Just Paint, article on historical pigments (gives PR83:1 and PG8 as ASTM III). Golden Artist Colors. Read as a search excerpt; the full article did not load. https://justpaint.org/?p=14887
-6. QoR lightfastness testing update (on PR122 and PV23 in the watercolour standard). Golden Artist Colors, Just Paint. Read as a search excerpt. https://justpaint.org/qor-lightfastness-testing-update/
+6. QoR lightfastness testing update (on PR122 and PV23 in the watercolour standard). Golden Artist Colors, Just Paint. Read as a search excerpt. https://goldenartistcolors.com/justpaint/recent-qor-lightfast-testing
 7. Fugitive Pigments: Why Do They Fade, and Does it Matter?. Jackson's Art. Read as a search excerpt. https://www.jacksonsart.com/blog/?p=1528543
 8. Pigment Colour Index: Red Pigments. Jackson's Art. Read as a search excerpt. https://www.jacksonsart.com/blog/2021/10/01/pigment-colour-index-red-pigments/
 9. Color of Art Pigment Database: red pigments. Art is Creation. https://artiscreation.com/red.html

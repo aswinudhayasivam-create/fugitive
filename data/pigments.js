@@ -59,7 +59,7 @@ window.FUGITIVE_SOURCES = {
   goldenQor: {
     title: "QoR lightfastness testing update (on PR122 and PV23 in the watercolour standard)",
     by: "Golden Artist Colors, Just Paint. Read as a search excerpt",
-    url: "https://justpaint.org/qor-lightfastness-testing-update/"
+    url: "https://goldenartistcolors.com/justpaint/recent-qor-lightfast-testing"
   },
   jacksonsFugitive: {
     title: "Fugitive Pigments: Why Do They Fade, and Does it Matter?",
