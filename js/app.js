@@ -15,7 +15,7 @@
   var state = {
     year: Math.min(END, START + 37), split: 47, view: "later", where: null, open: null,
     light: { lux: 150, hours: 8, uv: false }, swaps: new Set(),
-    pigments: [], preset: "sample", touched: false,
+    pigments: [], preset: "sample", touched: false, medium: "oil",
     image: null, small: null, match: null, name: "", sample: true, job: 0, ready: false
   };
 
@@ -75,7 +75,14 @@
   }
   function label(p) { return p.name + (p.ci ? ", " + p.ci : ""); }
   /* A rating can come from one kind of paint only. Say so where it is not the oil or alkyd case. */
-  function mediumNote(p) { return p.medium && p.medium !== "oil and alkyd" && p.medium !== "any" ? p.medium : ""; }
+  var MEDIUM_WORDS = { watercolour: "watercolour", oil: "oil", acrylic: "acrylic" };
+  /* A rating belongs to a medium. When the pigment was rated for another one, say so. */
+  function mediumNote(p) {
+    if (!p.medium || p.medium === "any") return "";
+    var was = p.medium === "oil and alkyd" ? "oil or alkyd" : p.medium;
+    if (p.medium === "oil and alkyd") return state.medium === "oil" || state.medium === "acrylic" ? "" : "borrowed from oil and alkyd";
+    return p.medium === state.medium ? p.medium : "borrowed from " + was;
+  }
   function effectiveRating(p) { return state.swaps.has(p.id) && substitute(p) ? substitute(p).rating : p.rating; }
 
   /* ------------------------------------------------------------ notices */
@@ -180,6 +187,7 @@
     $("fileName").textContent = sample ? "Sample painting" : name;
     document.querySelector(".acts").classList.toggle("fresh", sample);
     $("openBtn").textContent = sample ? "Open your image" : "Open another image";
+    $("photoNote").hidden = sample;
     if (w * h > 24e6) notice("Scaled down from " + w + " × " + h + " to " + full.width + " × " + full.height + " pixels to work on. Your file is unchanged and stays on this device.");
     else hush();
     return true;
@@ -475,6 +483,10 @@
     }
     $("matchNote").textContent = (state.match.error > 5 ? "Some colours here are out of reach of this palette, so treat this as a rough match. " : "")
       + (state.sample && state.preset === "sample" ? "Matched by colour against the paints the sample was made from." : "Matched by colour, which cannot tell look-alike paints apart. Edit the palette to the ones you used.");
+    var borrowed = rows.filter(function (r) { return /^borrowed/.test(mediumNote(r.p)); }).length;
+    $("mediumLine").textContent = "Ratings are for " + MEDIUM_WORDS[state.medium] + ". "
+      + (borrowed ? NUMBERS[borrowed] + " of these " + NUMBERS[n].toLowerCase() + (borrowed === 1 ? " was" : " were") + " published for another medium and " + (borrowed === 1 ? "is" : "are") + " marked borrowed."
+        : "Every rating here was published for this medium.");
     fill($("weak"), weak, false); fill($("stable"), firm, true);
     $("weak").hidden = !weak.length; $("stable").hidden = $("stableTitle").hidden = !firm.length;
     var worst = firm.reduce(function (a, r) { return Math.max(a, r.shift); }, 0);
@@ -564,6 +576,13 @@
     d.querySelectorAll("[data-close]").forEach(function (b) { b.onclick = function () { d.close(); }; });
     d.addEventListener("click", function (e) { if (e.target === d) { var b = d.getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) d.close(); } });
   });
+
+  /* ------------------------------------------------------------ medium */
+  $("medium").value = state.medium;
+  $("medium").onchange = function () { state.medium = $("medium").value; report(); };
+  try { var savedMedium = localStorage.getItem("fugitive.medium.v1"); if (savedMedium && MEDIUM_WORDS[savedMedium]) { state.medium = savedMedium; $("medium").value = savedMedium; } } catch (e) { /* private windows */ }
+  var setMedium = $("medium").onchange;
+  $("medium").onchange = function () { setMedium(); try { localStorage.setItem("fugitive.medium.v1", state.medium); } catch (e) { /* private windows */ } };
 
   var draft = [], draftPreset = null, serial = 0;
   $("paletteBtn").onclick = function () { draft = state.pigments.map(copy); draftPreset = state.preset; drawPalette(); $("paletteDlg").showModal(); $("paletteDlg").querySelector(".dbody").scrollTop = 0; };

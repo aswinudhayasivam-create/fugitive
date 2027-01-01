@@ -89,6 +89,14 @@
     return C.deltaE2000(C.linearToLab(a[0], a[1], a[2]), C.linearToLab(b[0], b[1], b[2]));
   }
 
+  /* The same shift measured in Delta E*ab, the ruler the ASTM categories and the published
+     fading measurements use. Only the back-test needs this; the app reports Delta E00. */
+  function shiftAB(pigment, rating, light, years, step) {
+    var ks = prepare(pigment).ks, t = tintAmount(ks), f = fraction(rating, light, years, step);
+    var a = ksToLinear(blend(ks, WHITE, t)), b = ksToLinear(blend(fadeKS(ks, f), WHITE, t));
+    return C.deltaE(C.linearToLab(a[0], a[1], a[2]), C.linearToLab(b[0], b[1], b[2]));
+  }
+
   /* A stand-in for the real reference card: eight blue dyes, each fading at its own published dose. */
   var WOOL_HEX = ["#3d6fae", "#3968a6", "#35609d", "#315994", "#2d528b", "#294b82", "#254479", "#213d70"];
   function woolCard(light, years) {
@@ -103,6 +111,6 @@
     END_YEAR: END_YEAR, K: K, RATINGS: RATINGS, WORDS: WORDS, WOOL: WOOL, RATING_TO_WOOL: RATING_TO_WOOL,
     DEFAULT_LIGHT: DEFAULT_LIGHT, RESIDUE: RESIDUE, WHITE: WHITE,
     dose: dose, ratingDose: ratingDose, fraction: fraction, fadeKS: fadeKS, prepare: prepare,
-    swatches: swatches, shift: shift, woolCard: woolCard
+    swatches: swatches, shift: shift, shiftAB: shiftAB, woolCard: woolCard
   };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -24,6 +24,8 @@
       <input type="file" id="fileInput" accept="image/*" hidden>
     </header>
 
+    <p class="notice photo" id="photoNote" hidden>A phone photo is not a colour measurement: white balance, glare and JPEG compression all move the colours before this app sees them. A flat, evenly lit photo against a neutral card is the honest input. The forecast is about pigments, not about your camera.</p>
+
     <div class="notice prompt" id="palettePrompt" hidden>
       <p>The forecast is only as good as the palette. Confirm the paints you actually used and the match gets much closer.</p>
       <button type="button" id="promptPalette">Confirm your paints</button>
@@ -72,7 +74,13 @@
 
     <form class="light" id="lightForm" novalidate>
       <p>
-        <label for="spot">Hung</label>
+        <span class="grp"><label for="medium">Painted in</label>
+        <select id="medium">
+          <option value="oil">oil</option>
+          <option value="acrylic">acrylic</option>
+          <option value="watercolour">watercolour</option>
+        </select>,</span>
+        <label for="spot">hung</label>
         <select id="spot">
           <option value="gallery">on a gallery wall</option>
           <option value="museum">in low museum light</option>
@@ -98,6 +106,7 @@
     <div class="top">
       <h2 id="reportTitle">Pigments matched</h2>
       <p id="summary" role="status"></p>
+      <p id="mediumLine"></p>
       <p class="small" id="matchNote"></p>
     </div>
     <div class="cols" id="cols" aria-hidden="true"><span id="colSwatch"></span><span>ASTM rating</span><span>Shift by 2077, ΔE</span></div>
@@ -125,6 +134,17 @@
   </form>
 </dialog>
 
+<section class="shots" aria-labelledby="shotsTitle">
+  <h2 id="shotsTitle">The sample painting, today and in 2077</h2>
+  <p class="shotsIntro">Rendered by the app itself, at the gallery-wall setting, with the sample's own palette. Nothing here needs JavaScript to look at.</p>
+  <div class="shotPair">
+    <figure><img src="img/sample-2027.png" alt="The sample painting as it is today"><figcaption>Today</figcaption></figure>
+    <figure><img src="img/sample-2077.png" alt="The same painting as the model ages it to 2077"><figcaption>2077</figcaption></figure>
+  </div>
+  <video id="fadeVideo" src="img/fade.mp4" poster="img/sample-2027.png" controls muted playsinline preload="metadata"></video>
+  <p class="shotsNote">The recording runs the year slider from 2027 to 2077. <a href="tests/backtest.html">The back-test against a published ageing test is here.</a></p>
+</section>
+
 <dialog id="methodDlg" aria-labelledby="metTitle">
   <div class="dhead"><h2 id="metTitle">How the forecast works</h2><button type="button" data-close>Close</button></div>
   <div class="dbody prose">
@@ -136,6 +156,10 @@
     <div class="scroll"><table id="doseTable"></table></div>
     <p>Loss follows a curve: quick at first, slower as less colour is left. One step shifts a typical tint by about 1.7 ΔE*ab, the size of a just noticeable fade on the grey scale the blue wools use, which is about 1.0 on the CIEDE2000 scale reported here. About 96% of the colour is gone after 30 steps.</p>
     <p><strong>How sure.</strong> A rating is a class, not a number: each ASTM category spans more than one blue wool step. The app reads every rating at both ends of its category, so each pigment's shift is given as a range, and the count of colours that will change plainly is given as a range whenever the two ends disagree. The year slider shows one likely future inside that range, not a prophecy.</p>
+    <h3>Which paint</h3>
+    <p>A rating belongs to a pigment in a binder. The ASTM standards test oil and alkyd paints (D4302) and acrylic dispersions (D5098); the watercolour charts are a separate source. Each pigment here carries the medium its rating was published for. Pick the medium you paint in and any rating published for another one is marked <em>borrowed</em>, so a watercolour figure is never passed off as an oil figure. The model does not adjust a borrowed rating, because no source gives the correction.</p>
+    <h3>Back-test</h3>
+    <p>One published test was used to check the model rather than to describe it: Pintus et al., <em>Scientific Reports</em> 11 (2021), aged four inorganic pigments in acrylic, alkyd and linseed oil for 5,000 hours at 3,000 lux, a dose of 15 million lux hours, and measured the colour change with a spectrophotometer. Run the app's own model at that dose and compare. <a href="tests/backtest.html">The comparison, with the error, is on one page</a>.</p>
     <h3>Reading ΔE</h3>
     <p>ΔE is a distance between two colours, here the CIE 2000 formula (ΔE00). Under about 1 is invisible, 2 is noticeable side by side, and 8 is plainly a different colour. The ASTM categories themselves are defined in the older ΔE*ab, so a pigment's category and its projected shift are not on the same ruler: read the shift as a size, not as a category. As in the ASTM test, the figures are for each pigment thinned with white to a mid tone, where fading shows soonest. Full-strength paint changes less.</p>
     <h3>What it leaves out</h3>

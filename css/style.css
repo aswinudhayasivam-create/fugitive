@@ -249,3 +249,16 @@ th { font-weight: 700; }
   .sheet { display: block; }
   .sheet img { display: block; width: 100vw; height: 99vh; object-fit: contain; }
 }
+
+/* ---- phone-photo caveat, medium line, and the stills section ---- */
+.notice.photo { font-size: .92rem; line-height: 1.45; max-width: 62ch; margin: .2rem 0 .6rem; padding: .5rem .7rem; border-left: 3px solid #b9b6ad; color: #4a4a45; }
+#mediumLine { font-size: .92rem; color: #4a4a45; margin: .1rem 0 .5rem; }
+.shots { padding: 1.6rem 1.2rem 2.4rem; border-top: 1px solid #c9c6bd; background: #eceae3; }
+.shots h2 { font-size: 1.15rem; margin: 0 0 .3rem; }
+.shotsIntro, .shotsNote { font-size: .92rem; color: #4a4a45; max-width: 62ch; margin: .2rem 0 .9rem; }
+.shotPair { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin: 0 0 1rem; }
+.shotPair figure { margin: 0; }
+.shotPair img { width: 100%; height: auto; display: block; border: 1px solid #c9c6bd; }
+.shotPair figcaption { font-size: .85rem; color: #55554f; padding-top: .3rem; }
+.shots video { width: 100%; max-width: 40rem; height: auto; display: block; border: 1px solid #c9c6bd; background: #000; }
+@media (max-width: 620px) { .shotPair { grid-template-columns: 1fr; } }
