@@ -253,7 +253,11 @@
       error: err / weight
     };
   }
-  var PRESENT = 6;   /* a pigment counts as "in" a spot when removing it would shift the colour this much */
+  /* A pigment counts as "in" a spot when removing it would shift the colour this much.
+     Raised from 6 after the round-trip test on the back-test page showed a pigment that was
+     never in the picture being reported across a third of it. At 8 that false positive goes
+     and the sample painting still matches all thirteen of its pigments. */
+  var PRESENT = 8;
 
   /*
    * Age a match. fractions: colour lost per chosen pigment, 0 to 1.

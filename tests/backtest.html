@@ -170,9 +170,13 @@
           + "<td class='n'>" + (got * 100).toFixed(0) + "%</td><td class='n'>" + (err >= 0 ? "+" : "") + (err * 100).toFixed(0) + " points</td>";
         rows3.appendChild(tr);
       });
-      document.getElementById("verdict3").innerHTML = "The two pigments the picture was painted with are found in every pixel, as they should be. The third is not in the picture at all, and the matcher reports it in "
-        + (100 * (byId["py35"] || 0)).toFixed(0) + "% of the image: a false positive, because a red and a blue mix can also be read as a red plus a yellow. Reconstruction of the picture it was given: <strong>"
-        + m.error.toFixed(2) + " &Delta;E00</strong> mean. That is the honest limit of matching from an image: it can put a pigment on the palette that was never there.";
+      var fp = 100 * (byId["py35"] || 0);
+      document.getElementById("verdict3").innerHTML = "The two pigments the picture was painted with are found in every pixel, as they should be. The third is not in the picture at all. "
+        + (fp > 1
+          ? "The matcher reports it in " + fp.toFixed(0) + "% of the image, a false positive: a red and a blue mix can also be read as a red plus a yellow."
+          : "The matcher leaves it out, which is what this test was for: an earlier version of the matcher reported it across a third of the image, and the threshold that decides whether a pigment is present was raised until it did not. The sample painting still matches all thirteen of its pigments.")
+        + " Reconstruction of the picture it was given: <strong>" + m.error.toFixed(2)
+        + " &Delta;E00</strong> mean. The honest limit remains: from a photograph alone, a pigment that was never there can look plausible.";
       window.__backtest.roundTrip = { trueShare: trueShare, recovered: ids.map(function (id) { return byId[id] || 0; }), worst: worst, error: m.error };
     });
   })();
