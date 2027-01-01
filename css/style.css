@@ -268,3 +268,7 @@ th { font-weight: 700; }
 
 #calibration { font-size: .9rem; line-height: 1.45; color: #3c3c37; margin: .3rem 0 .6rem; padding: .45rem .6rem; background: #f0eee7; border-left: 3px solid #b9b6ad; }
 #calibration a { color: #8a1220; }
+
+.years span b { display: block; font-size: .78rem; font-weight: 700; color: #2b2b28; }
+.years span i { display: block; font-style: normal; font-size: .72rem; color: #55554f; }
+.axisNote { font-size: .82rem; color: #55554f; margin: .1rem 0 .5rem; }

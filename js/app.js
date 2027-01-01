@@ -397,6 +397,18 @@
   });
 
   /* ------------------------------------------------------------ the year */
+  var axisStops = [];
+  /* The dose is what the paint sees; the year is only a scenario for getting there. */
+  function axisLabels() {
+    var kids = $("years").children;
+    axisStops.forEach(function (v, i) {
+      var s = kids[i]; if (!s) return;
+      var d = M.dose(state.light, v - START);
+      s.textContent = "";
+      s.append(el("b", "", d < 10 ? d.toFixed(1) : String(Math.round(d))), el("i", "", v));
+    });
+    $("year").setAttribute("aria-label", "Exposure: " + M.dose(state.light, state.year - START).toFixed(1) + " million lux hours by " + state.year);
+  }
   function buildScale() {
     var y, pct = function (v) { return (v - START) / SPAN * 100; };
     for (y = START; y <= END; y++) { var t = document.createElement("i"); t.style.left = pct(y) + "%"; if ((y - END) % 10 === 0) t.className = "ten"; $("ticks").append(t); }
@@ -406,8 +418,9 @@
     stops.unshift(START);
     stops.forEach(function (v, i) {
       if (i) { var b = document.createElement("i"); b.style.flex = v - stops[i - 1] + " 0 0"; $("bar").append(b); }
-      var s = document.createElement("span"); s.textContent = v; s.style.left = pct(v) + "%"; $("years").append(s);
+      var s = document.createElement("span"); s.style.left = pct(v) + "%"; $("years").append(s);
     });
+    axisStops = stops; axisLabels();
     var r = $("year"); r.min = START; r.max = END;
     r.addEventListener("input", function () { setYear(+r.value); });
   }
@@ -567,6 +580,7 @@
   }
   function refresh() {
     wool();
+    if (axisStops.length) axisLabels();
     var d = M.dose(state.light, SPAN);
     $("doseNote").textContent = "That adds up to " + d.toLocaleString("en", { maximumFractionDigits: d < 10 ? 1 : 0 }) + " million lux hours by " + END
       + ". Published doses for a just-noticeable fade span about forty times, so read the year as uncertain by decades.";
