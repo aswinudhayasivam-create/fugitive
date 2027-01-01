@@ -91,13 +91,27 @@
   function palettePrompt() {
     var seen = false;
     try { seen = localStorage.getItem("fugitive.prompt.v1") === "hidden"; } catch (e) { seen = false; }
-    $("palettePrompt").hidden = seen || state.touched;
+    var box = $("palettePrompt"), line = box.querySelector("p"), go = $("promptPalette"), n = state.pigments.filter(function (p) { return p.on; }).length;
+    /* The sample arrives with its palette already known, so it is confirmed from the start and said
+       out loud above the artwork. Only a picture the visitor opens needs confirming first. */
+    var known = state.sample && state.preset === "sample";
+    if (known) {
+      line.textContent = "Palette confirmed: the " + n + " paints this sample was painted with. Every number below assumes exactly these. Open your own image to confirm the paints you used.";
+      go.textContent = "Change palette";
+      box.hidden = false;
+    } else {
+      line.textContent = "The forecast is only as good as the palette. Confirm the paints you actually used and the match gets much closer.";
+      go.textContent = "Confirm your paints";
+      box.hidden = seen || state.touched;
+    }
   }
   $("promptPalette").onclick = function () { $("paletteBtn").click(); };
   function firstRun() {
     var done = false;
     try { done = localStorage.getItem("fugitive.step1.v1") === "done"; } catch (e) { done = false; }
-    if (done || state.touched || $("paletteDlg").open) return;
+    /* The sample is already confirmed, so nothing blocks it. A visitor's own picture is gated here,
+       before any forecast is drawn, so the palette is never guessed at behind their back. */
+    if (state.sample || done || state.touched || $("paletteDlg").open) return;
     $("paletteBtn").click();
   }
   $("promptHide").onclick = function () {
@@ -149,7 +163,10 @@
     try { fine = setImage(img, name, false); }
     catch (e) { notice("This browser ran out of room for “" + name + "”. Save a smaller copy, under about 8,000 pixels wide, and open that."); }
     URL.revokeObjectURL(url);
-    if (fine) { if (!state.touched) { state.preset = "all"; state.pigments = freshPalette("all"); } rematch(); }
+    if (fine) {
+      if (!state.touched) { state.preset = "all"; state.pigments = freshPalette("all"); }
+      palettePrompt(); rematch(); setTimeout(firstRun, 300);
+    }
   }
   function setImage(img, name, sample) {
     var w = img.naturalWidth, h = img.naturalHeight, side = Math.min(window.innerWidth, window.innerHeight) < 600 ? 1100 : 1400;
@@ -161,7 +178,6 @@
     ["today", "later"].forEach(function (id) { $(id).width = full.width; $(id).height = full.height; });
     context($("today")).drawImage(full, 0, 0); context($("later")).drawImage(full, 0, 0);
     $("fileName").textContent = sample ? "Sample painting" : name;
-    if (sample) $("fileName").append(el("span", "wide-only", ". Open your own to see how it fades."));
     document.querySelector(".acts").classList.toggle("fresh", sample);
     $("openBtn").textContent = sample ? "Open your image" : "Open another image";
     if (w * h > 24e6) notice("Scaled down from " + w + " × " + h + " to " + full.width + " × " + full.height + " pixels to work on. Your file is unchanged and stays on this device.");
@@ -443,10 +459,20 @@
     var rows = rowsData(), weak = rows.filter(function (r) { return r.p.rating !== "I"; }), firm = rows.filter(function (r) { return r.p.rating === "I"; });
     weak.sort(function (a, b) { return M.RATINGS.indexOf(b.p.rating) - M.RATINGS.indexOf(a.p.rating) || b.shift - a.shift; });
     var plain = rows.filter(function (r) { return r.shift >= PLAIN; }).length, faint = rows.filter(function (r) { return r.shift >= NOTICEABLE && r.shift < PLAIN; }).length, n = rows.length;
+    /* A rating is a class, not a number. Read at its fastest and slowest end, the count is a range. */
+    var tight = rows.filter(function (r) { return r.low >= PLAIN; }).length, loose = rows.filter(function (r) { return r.high >= PLAIN; }).length;
     $("summary").textContent = plain && plain === n ? "Everything here will look plainly different by " + END + "."
       : plain ? NUMBERS[plain] + " of these " + NUMBERS[n].toLowerCase() + " will look plainly different by " + END + "."
       : faint ? "Nothing fades badly. " + NUMBERS[faint] + " will shift just enough to notice by " + END + "."
       : "Nothing here should visibly fade by " + END + " in this light.";
+    if (tight !== loose) {
+      $("summary").textContent += " Read at the slowest and fastest end of each rating, that is between "
+        + NUMBERS[tight].toLowerCase() + " and " + NUMBERS[loose].toLowerCase() + ".";
+    }
+    if (state.view === "repaint" && state.repaintMatch) {
+      var e0 = state.repaintMatch.error;
+      $("summary").textContent += " The repaint sits " + (e0 < 10 ? e0.toFixed(1) : Math.round(e0)) + " ΔE00 from your painting today: that is the colour given up for permanence.";
+    }
     $("matchNote").textContent = (state.match.error > 5 ? "Some colours here are out of reach of this palette, so treat this as a rough match. " : "")
       + (state.sample && state.preset === "sample" ? "Matched by colour against the paints the sample was made from." : "Matched by colour, which cannot tell look-alike paints apart. Edit the palette to the ones you used.");
     fill($("weak"), weak, false); fill($("stable"), firm, true);
@@ -463,7 +489,7 @@
       b.type = "button"; b.dataset.id = p.id; b.setAttribute("aria-expanded", state.open === p.id);
       var paint = el("span", "paint"); for (var i = 0; i < 4; i++) paint.append(el("i"));
       var what = el("span", "what");
-      what.append(el("span", "name", p.name), el("span", "ci", tight ? [p.ci, mediumNote(p)].filter(Boolean).join(", ") : [p.ci, mediumNote(p), "in " + percent(r.cover) + " of the image"].filter(Boolean).join(", ")));
+      what.append(el("span", "name", p.name), el("span", "ci", tight ? [p.ci, mediumNote(p)].filter(Boolean).join(", ") : [p.ci, mediumNote(p), "in " + percent(r.cover) + " of the pixels"].filter(Boolean).join(", ")));
       if (s) what.append(el("span", "swap", (on ? "Trying " : "Swap for ") + label(s) + " (" + s.rating + ")"));
       var rate = el("span", "rate"), big = el("b", M.RATINGS.indexOf(r.rating) > 1 ? "bad" : "", r.rating);
       rate.append(big); if (m) rate.append(el("em", "", m));
@@ -495,7 +521,7 @@
       box.append(el("p", "", origin + ORIGINAL[p.id].basis));
       var q = el("p", "", "Source: "); links(q, p.source); box.append(q);
     }
-    box.append(el("p", "", "Likely shift by " + END + ": " + (num(r.low) === num(r.high) ? (r.high < 1 ? "under 1" : "about " + num(r.high)) : (r.low < 1 ? "under 1" : num(r.low)) + " to " + num(r.high)) + " ΔE, allowing one blue wool step either way. Found in " + percent(r.cover) + " of the image."));
+    box.append(el("p", "", "Likely shift by " + END + ": " + (num(r.low) === num(r.high) ? (r.high < 1 ? "under 1" : "about " + num(r.high)) : (r.low < 1 ? "under 1" : num(r.low)) + " to " + num(r.high)) + " ΔE, allowing one blue wool step either way. Found in " + percent(r.cover) + " of the pixels."));
     if (p.tip) box.append(el("p", "", p.tip));
     var row = el("div", "btns"), where = el("button", "", state.where === p.id ? "Stop showing" : "Show where it is"), none = el("button", "", "I did not use this");
     where.type = none.type = "button"; where.setAttribute("aria-pressed", state.where === p.id);

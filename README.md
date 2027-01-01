@@ -14,13 +14,14 @@ Images are processed in the browser. The app contains no upload, analytics or ot
 
 ## Using it
 
+- **Palette first**: the app opens on a sample painting whose palette is already known and stated above the work, so the forecast is honest from the first frame. Open your own image and the palette panel comes up before any forecast is drawn: tick the paints you used, or start from a ready-made set, then match. Nothing is ever guessed behind your back.
 - **Open your image**: JPEG, PNG, WebP or anything else the browser can display. You can also drop or paste one. Large images are scaled to 1,400 pixels on the long side (1,100 on a phone) before processing.
 - **Cover**: drag the tab, or the picture itself, to compare today with the chosen year.
 - **Year slider**: drag it, or use the arrow keys.
 - **Heat map**: shows what dies first, for the chosen year. Move the slider to watch areas light up in order.
 - **Light**: pick a place, or type your own lux, hours and ultraviolet setting.
-- **Repaint**: shows the work as painted beside the same work repainted in the more stable pigments, both at the chosen year.
-- **Pigment report**: select a pigment to see where its rating came from, the likely range, where it was found in the image, and what happens if you swap it for a more stable one. "I did not use this" takes it off the palette and matches again.
+- **Repaint**: shows the work as painted beside the same work repainted in the more stable pigments, both at the chosen year, and states how far the repaint already sits from the original today in ΔE00, so the colour given up for permanence is visible.
+- **Pigment report**: select a pigment to see where its rating came from, the likely range, what share of the pixels it covers, and what happens if you swap it for a more stable one. "I did not use this" takes it off the palette and matches again.
 - **Edit palette**: tick the paints you used, change a colour or rating, or add your own. This is the best way to improve the forecast.
 - **Archive card**: an A4 card with the work today, the work in 2077, the palette and the ratings. Print it, save it as a PDF from the print window, or save a PNG.
 
