@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fugitive: self-checks</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  body { padding: 24px 16px 60px; max-width: 900px; margin: 0 auto; }
+  h1 { font: 800 27px/1.2 var(--plate); margin-bottom: 6px; }
+  h2 { font: 700 19px/1.3 var(--plate); margin: 24px 0 6px; }
+  li { padding: 7px 12px; background: var(--chart); margin-bottom: 2px; border-left: 6px solid #2c6b4f; }
+  li.bad { border-color: var(--eosin); font-weight: 700; }
+  li span { display: block; font-size: 15px; }
+  canvas { width: 100%; image-rendering: pixelated; margin: 6px 0; display: block; }
+</style>
+</head>
+<body>
+<h1>Self-checks</h1>
+<p id="result" role="status">Running.</p>
+<div id="out"></div>
+<script src="../data/pigments.js"></script>
+<script src="../js/color.js"></script>
+<script src="../js/model.js"></script>
+<script src="../js/match.js"></script>
+<script>
+(async function () {
+  "use strict";
+  var F = window.Fugitive, C = F.color, M = F.model, X = F.match, P = window.FUGITIVE_PIGMENTS, S = window.FUGITIVE_SOURCES;
+  var out = document.getElementById("out"), list, pass = 0, fail = 0, L = M.DEFAULT_LIGHT;
+  function section(t) { var h = document.createElement("h2"); h.textContent = t; list = document.createElement("ul"); out.append(h, list); }
+  function check(name, ok, detail) {
+    var li = document.createElement("li"); li.textContent = (ok ? "Pass: " : "FAIL: ") + name; if (!ok) li.className = "bad";
+    if (detail) { var s = document.createElement("span"); s.textContent = detail; li.append(s); }
+    list.append(li); ok ? pass++ : fail++;
+  }
+  function get(id) { return P.find(function (p) { return p.id === id; }); }
+  function range(a) { return Math.min.apply(null, a).toFixed(2) + " to " + Math.max.apply(null, a).toFixed(2); }
+
+  section("Pigment data");
+  var ids = new Set(P.map(function (p) { return p.id; }));
+  check("About 40 pigments, each with its own key", P.length >= 38 && P.length <= 50 && ids.size === P.length, P.length + " pigments");
+  check("Every pigment has a name, Colour Index name, colour, rating and basis", P.every(function (p) { return p.name && p.ci && C.hexToRgb(p.hex) && M.WORDS[p.rating] && p.basis && p.basis.length > 20; }));
+  check("Every rating is marked published or estimated and points to a listed source", P.every(function (p) { return /^(published|estimated)$/.test(p.status) && p.source.length && p.source.every(function (k) { return S[k] && /^https:/.test(S[k].url); }); }), P.filter(function (p) { return p.status === "published"; }).length + " published, " + P.filter(function (p) { return p.status === "estimated"; }).length + " estimated");
+  check("Every pigment below I names a substitute with a published I", P.every(function (p) { return p.rating === "I" ? !p.swap : get(p.swap) && get(p.swap).rating === "I" && get(p.swap).status === "published"; }));
+
+  section("Fade maths, default gallery light, 50 years");
+  var by = {}; M.RATINGS.forEach(function (r) { by[r] = P.map(function (p) { return M.shift(p, r, L, 50); }); });
+  var coloured = P.filter(function (p) { return !/^(pw|pbk)/.test(p.id); });
+  check("Any pigment rated I shifts by less than 1 Delta E", Math.max.apply(null, by.I) < 1, range(by.I));
+  var v = P.filter(function (p) { return p.rating === "V"; }).map(function (p) { return M.shift(p, "V", L, 50); });
+  check("Every pigment rated V shifts by more than 24 Delta E, the worst ASTM band", v.length && Math.min.apply(null, v) > 24, range(v));
+  check("A worse rating always means a bigger shift, for every coloured pigment", coloured.every(function (p) { return M.RATINGS.every(function (r, i) { return !i || M.shift(p, r, L, 50) > M.shift(p, M.RATINGS[i - 1], L, 50); }); }));
+  check("Nothing has changed in year 0", P.every(function (p) { return M.shift(p, p.rating, L, 0) < 1e-9; }));
+  check("Fading never reverses as years pass", ["I", "II", "III", "IV", "V"].every(function (r) { for (var y = 1; y <= 50; y++) if (M.fraction(r, L, y) < M.fraction(r, L, y - 1)) return false; return true; }));
+  check("Twice the light for half the time does the same harm", Math.abs(M.fraction("IV", { lux: 300, hours: 8 }, 25) - M.fraction("IV", L, 50)) < 1e-12);
+  check("Unfiltered ultraviolet makes every rating fade faster", M.RATINGS.every(function (r) { return M.fraction(r, { lux: 150, hours: 8, uv: true }, 50) > M.fraction(r, L, 50); }));
+  check("The default dose is 21.9 million lux hours", Math.abs(M.dose(L, 50) - 21.9) < 1e-9);
+  var step = ["py35", "pr83", "nr4", "pr90", "pb29", "pg7", "pv3", "bs", "ny24", "pv19", "nb1"].map(function (id) { return M.shift(get(id), "III", L, M.ratingDose("III", false) / M.dose(L, 1)); });
+  var mean = step.reduce(function (a, b) { return a + b; }) / step.length;
+  check("One just-noticeable step averages about 1.7 Delta E", Math.abs(mean - 1.7) < 0.15, mean.toFixed(2));
+
+  section("Matching and heat map on a test chart");
+  /* A chart of known paints: each column is one pigment, from nearly full strength to a pale tint. */
+  var chart = ["pr90", "nr4", "pr108", "py35", "pg18", "pb29", "py43", "bs", "pbk9"], col = 24, rows = 6, w = chart.length * col, h = rows * 16;
+  var cv = document.createElement("canvas"); cv.width = w; cv.height = h; out.append(cv);
+  var g = cv.getContext("2d"), amounts = [0.9, 0.5, 0.25, 0.1, 0.04, 0.015];
+  chart.forEach(function (id, i) {
+    var ks = M.prepare(get(id)).ks;
+    amounts.forEach(function (t, j) { g.fillStyle = C.linearToHex(ks.map(function (q, c) { return C.fromKS(q * t + M.WHITE[c] * (1 - t)); })); g.fillRect(i * col, j * 16, col, 16); });
+  });
+  var data = g.getImageData(0, 0, w, h).data;
+  var palette = P.filter(function (p) { return chart.indexOf(p.id) >= 0 || p.id === "pw6"; });
+  var m = await X.match(data, palette), found = m.pigments.map(function (p) { return p.id; });
+  check("All nine paints on the chart are found", chart.every(function (id) { return found.indexOf(id) >= 0; }), found.join(", "));
+  check("The mixtures reproduce the chart closely", m.error < 2.5, "average miss " + m.error.toFixed(2) + " Delta E");
+  var aged = X.age(m, m.pigments.map(function (p) { return M.fraction(get(p.id).rating, L, 50); })), heat = X.field(data, aged.delta, 1, 0);
+  function column(f, i) { var s = 0, n = 0; for (var y = 0; y < h; y++) for (var x = i * col; x < (i + 1) * col; x++) { s += f[y * w + x]; n++; } return s / n; }
+  var hot = chart.map(function (id, i) { return { id: id, v: column(heat, i) }; });
+  var text = hot.map(function (q) { return get(q.id).name + " " + q.v.toFixed(1); }).join(", ");
+  check("The heat map is hottest over the two pigments rated V", Math.min(hot[0].v, hot[1].v) > 15 && hot.slice(2).every(function (q) { return q.v < Math.min(hot[0].v, hot[1].v) / 4; }), text);
+  check("Each column is credited mostly to its own pigment", chart.every(function (id, i) {
+    var k = found.indexOf(id), own = column(X.field(data, m.sway, m.pigments.length, k), i);
+    return m.pigments.every(function (p, n) { return p.id === id || p.id === "pw6" || column(X.field(data, m.sway, m.pigments.length, n), i) < own; });
+  }));
+  var px = new Uint8ClampedArray(data.length); X.paint(data, px, aged);
+  var big = 0, still = 0; for (var i = 0; i < data.length; i += 4) { var x = (i / 4) % w, d = Math.abs(data[i + 1] - px[i + 1]); if (x < 2 * col) big = Math.max(big, d); else if (x > 2 * col + 2) still = Math.max(still, d); }
+  check("In the aged picture the V columns visibly pale and the rated-I columns hold", big > 60 && still < 30, "largest change in green, out of 255: " + big + " against " + still);
+  g.putImageData(new ImageData(px, w, h), 0, 0);
+  var none = X.age(m, m.pigments.map(function () { return 0; })); X.paint(data, px, none);
+  check("With no fading the picture comes back untouched, bit for bit", data.every(function (q, i) { return q === px[i]; }));
+
+  document.getElementById("result").textContent = fail ? fail + " of " + (pass + fail) + " checks failed." : "All " + pass + " checks passed.";
+  window.RESULT = { pass: pass, fail: fail };
+})();
+</script>
+</body>
+</html>

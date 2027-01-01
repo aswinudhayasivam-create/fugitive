@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fugitive: how your painting will fade by 2077</title>
+<meta name="description" content="See how a painting's colours may fade over the next fifty years, from published lightfastness ratings. Runs entirely in your browser.">
+<meta name="theme-color" content="#abada9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23cf1c36' d='M0 0h16v32H0z'/%3E%3Cpath fill='%23efdad9' d='M16 0h16v32H16z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="app" id="app">
+  <main class="bench">
+    <header class="head">
+      <h1>Fugitive</h1>
+      <p class="file" id="fileName"></p>
+      <div class="acts">
+        <button type="button" id="openBtn">Open your image</button>
+        <button type="button" id="cardBtn">Make archive card</button>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" hidden>
+    </header>
+
+    <div class="notice" id="notice" role="status" hidden>
+      <p id="noticeText"></p>
+      <button type="button" id="noticeAct" hidden></button>
+      <button type="button" id="noticeClose">Dismiss</button>
+    </div>
+
+    <div class="table" id="table">
+      <div class="art" id="art">
+        <p class="lab lab-l" id="labToday"></p>
+        <p class="lab lab-r" id="labLater"></p>
+        <div class="tab" id="tab" role="slider" tabindex="0" aria-label="Edge of the cover: drag to compare today with the chosen year" aria-valuemin="0" aria-valuemax="100" aria-valuenow="47">
+          <svg width="24" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 1 2 6l5 5M17 1l5 5-5 5"/></svg>
+        </div>
+        <div class="frame" id="frame">
+          <canvas id="today" role="img" aria-label="The artwork as it is today"></canvas>
+          <canvas id="later" role="img" aria-label="The artwork in the chosen year"></canvas>
+          <span class="edge" id="edge"></span>
+          <div class="legend" id="legend" hidden><span>Holds</span><i id="ramp"></i><span>Dies first</span></div>
+        </div>
+      </div>
+
+      <div class="refs">
+        <div class="wool" id="wool" role="img"></div>
+        <p class="woolnote" id="woolNote"></p>
+        <button type="button" class="heat" id="heatBtn" aria-pressed="false">
+          <canvas id="heatThumb" width="184" height="138" aria-hidden="true"></canvas>
+          <span id="heatLabel">Heat map: what dies first</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="time">
+      <div class="ticks" id="ticks" aria-hidden="true"></div>
+      <div class="bar" id="bar" aria-hidden="true"></div>
+      <div class="years" id="years" aria-hidden="true"></div>
+      <output class="year" id="yearOut" for="year"></output>
+      <span class="needle" id="needle" aria-hidden="true"></span>
+      <input type="range" id="year" step="1" aria-label="Year">
+    </div>
+
+    <form class="light" id="lightForm" novalidate>
+      <p>
+        <label for="spot">Hung</label>
+        <select id="spot">
+          <option value="gallery">on a gallery wall</option>
+          <option value="museum">in low museum light</option>
+          <option value="room">in a bright room</option>
+          <option value="sill">beside a sunny window</option>
+          <option value="custom" hidden>in your own conditions</option>
+        </select>
+        <span class="grp"><label for="lux">at</label>
+        <input id="lux" type="number" inputmode="numeric" min="1" max="100000" step="1"> lux</span>
+        <span class="grp"><label for="hours">for</label>
+        <input id="hours" type="number" inputmode="decimal" min="0" max="24" step="0.5"> hours a day,</span>
+        <span class="grp"><label for="uv" class="sr">Ultraviolet</label>
+        <select id="uv">
+          <option value="no">UV filtered out</option>
+          <option value="yes">UV not filtered</option>
+        </select>.</span>
+      </p>
+      <p class="caveat"><span id="doseNote"></span> This is a model built from pigment ratings, not a measurement of your painting. <button type="button" class="link" id="methodBtn">How it works, and sources</button></p>
+    </form>
+  </main>
+
+  <section class="report" aria-labelledby="reportTitle">
+    <div class="top">
+      <h2 id="reportTitle">Pigments matched</h2>
+      <p id="summary" role="status"></p>
+      <p class="small" id="matchNote"></p>
+    </div>
+    <div class="cols" id="cols" aria-hidden="true"><span id="colSwatch"></span><span>ASTM rating</span><span>Shift by 2077, ΔE</span></div>
+    <ul class="rows" id="weak"></ul>
+    <h3 class="sub" id="stableTitle"></h3>
+    <ul class="rows tight" id="stable"></ul>
+    <div class="foot"><p id="tally"></p><button type="button" id="paletteBtn">Edit palette</button></div>
+  </section>
+</div>
+
+<div class="drop" id="drop" hidden><p>Drop the image to open it</p></div>
+
+<dialog id="paletteDlg" aria-labelledby="palTitle">
+  <form method="dialog" id="paletteForm">
+    <div class="dhead"><h2 id="palTitle">Palette</h2><button type="button" data-close>Close</button></div>
+    <div class="dbody">
+      <p>Tick the paints you used. Colours are matched only to ticked pigments, so a true list gives a truer forecast. Change a colour or a rating if your tube says otherwise.</p>
+      <div class="presets" id="presets" role="group" aria-label="Start from a ready-made palette"></div>
+      <ul class="pal" id="palList"></ul>
+      <button type="button" id="addPigment">Add a pigment</button>
+      <button type="button" id="restore">Restore the original data</button>
+    </div>
+    <div class="dfoot"><p id="palCount" role="status"></p><button type="submit" class="solid" id="palApply">Match with this palette</button></div>
+  </form>
+</dialog>
+
+<dialog id="methodDlg" aria-labelledby="metTitle">
+  <div class="dhead"><h2 id="metTitle">How the forecast works</h2><button type="button" data-close>Close</button></div>
+  <div class="dbody prose">
+    <p><strong>It is a model, not a test.</strong> The app knows your image's colours. It does not know your paints, your varnish, how thickly you painted or where the picture will really hang.</p>
+    <h3>Matching</h3>
+    <p>The colours are matched to mixtures of the ticked pigments, using a simple form of Kubelka-Munk paint mixing. Many mixtures can make the same colour, so the app favours pigments close to the colour it sees. It cannot tell a stable rose from a fugitive one of the same hue. Only your palette can settle that.</p>
+    <h3>Fading</h3>
+    <p>Each ASTM rating is tied to steps of the blue wool scale, and each step has a published dose of light that causes a just noticeable fade. The table shows those doses in million lux hours.</p>
+    <div class="scroll"><table id="doseTable"></table></div>
+    <p>Loss follows a curve: quick at first, slower as less colour is left. One step shifts a typical tint by about 1.7 ΔE, and about 96% of the colour is gone after 30 steps.</p>
+    <h3>Reading ΔE</h3>
+    <p>ΔE is a distance between two colours. Under 2 is hard to see, 8 is plain, and over 24 is the worst band in the ASTM test. As in that test, the figures are for each pigment thinned with white to a mid tone, where fading shows soonest. Full-strength paint changes less.</p>
+    <h3>What it leaves out</h3>
+    <ul>
+      <li>Darkening, yellowing oil or varnish, dirt, cracking, damp and air pollution.</li>
+      <li>The staying power of mineral pigments. Many hardly fade in any light, but the model treats every I alike, so it overstates them beside a sunny window.</li>
+      <li>Differences between brands, binders and paint thickness.</li>
+      <li>The uncertainty in the doses, which is about one blue wool step either way. Open a pigment to see its range.</li>
+      <li>True colour: screen colours stand in for real paint, and a photo is rarely colour-accurate.</li>
+    </ul>
+    <h3>Sources</h3>
+    <ol id="sourceList"></ol>
+    <p>An estimated rating means no ASTM category was found, or the sources disagree. Estimates are marked everywhere they appear.</p>
+  </div>
+</dialog>
+
+<dialog id="cardDlg" aria-labelledby="cardTitle">
+  <div class="dhead"><h2 id="cardTitle">Archive card</h2><button type="button" data-close>Close</button></div>
+  <div class="dbody cardbody">
+    <form id="cardForm">
+      <label>Title<input type="text" id="cTitle" maxlength="80" autocomplete="off"></label>
+      <label>Artist<input type="text" id="cArtist" maxlength="60" autocomplete="off"></label>
+      <label>Date and materials<input type="text" id="cDetail" maxlength="80" autocomplete="off" placeholder="2026, oil on linen"></label>
+      <button type="button" class="solid" id="cPrint">Print or save as PDF</button>
+      <button type="button" id="cSave">Save as PNG</button>
+    </form>
+    <img id="cardImg" alt="">
+  </div>
+</dialog>
+
+<div class="sheet" aria-hidden="true"><img id="sheetImg" alt=""></div>
+
+<noscript><p style="padding:20px">Fugitive needs JavaScript. Everything runs in your browser and nothing is uploaded.</p></noscript>
+
+<script src="data/pigments.js"></script>
+<script src="data/sample.js"></script>
+<script src="js/color.js"></script>
+<script src="js/model.js"></script>
+<script src="js/match.js"></script>
+<script src="js/card.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
