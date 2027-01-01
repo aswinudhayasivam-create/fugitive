@@ -457,7 +457,8 @@
   function rowsData() {
     return state.match.pigments.map(function (mp, i) {
       var p = byId(mp.id), r = effectiveRating(p);
-      return { p: p, rating: r, cover: state.match.cover[i], shift: M.shift(p, r, state.light, SPAN), low: M.shift(p, r, state.light, SPAN, 1), high: M.shift(p, r, state.light, SPAN, -1) };
+      /* IV and V are the rows the micro-fade test shows the model can overshoot by about three times. */
+      return { p: p, rating: r, cover: state.match.cover[i], bound: M.RATINGS.indexOf(r) >= 3, shift: M.shift(p, r, state.light, SPAN), low: M.shift(p, r, state.light, SPAN, 1), high: M.shift(p, r, state.light, SPAN, -1) };
     }).sort(function (a, b) { return b.shift - a.shift || b.cover - a.cover; });
   }
   function percent(c) { return c < 0.005 ? "under 1%" : Math.round(c * 100) + "%"; }
@@ -485,6 +486,7 @@
       + (state.sample && state.preset === "sample" ? "Matched by colour against the paints the sample was made from." : "Matched by colour, which cannot tell look-alike paints apart. Edit the palette to the ones you used.");
     var borrowed = rows.filter(function (r) { return /^borrowed/.test(mediumNote(r.p)); }).length;
     $("mediumLine").textContent = "Ratings are for " + MEDIUM_WORDS[state.medium] + ". "
+      + (state.medium === "oil" || state.medium === "acrylic" ? "The model follows the pigment, not the binder: a real oil film yellows and darkens as well, which this does not show. " : "")
       + (borrowed ? NUMBERS[borrowed] + " of these " + NUMBERS[n].toLowerCase() + (borrowed === 1 ? " was" : " were") + " published for another medium and " + (borrowed === 1 ? "is" : "are") + " marked borrowed."
         : "Every rating here was published for this medium.");
     fill($("weak"), weak, false); fill($("stable"), firm, true);
@@ -504,6 +506,7 @@
       what.append(el("span", "name", p.name), el("span", "ci", tight ? [p.ci, mediumNote(p)].filter(Boolean).join(", ") : [p.ci, mediumNote(p), "in " + percent(r.cover) + " of the pixels"].filter(Boolean).join(", ")));
       if (s) what.append(el("span", "swap", (on ? "Trying " : "Swap for ") + label(s) + " (" + s.rating + ")"));
       var rate = el("span", "rate"), big = el("b", M.RATINGS.indexOf(r.rating) > 1 ? "bad" : "", r.rating);
+      if (r.bound) rate.append(el("em", "", "upper bound"));
       rate.append(big); if (m) rate.append(el("em", "", m));
       var sh = el("span", "shift", num(r.shift));
       b.append(paint, what, rate, sh);
@@ -565,7 +568,8 @@
   function refresh() {
     wool();
     var d = M.dose(state.light, SPAN);
-    $("doseNote").textContent = "That adds up to " + d.toLocaleString("en", { maximumFractionDigits: d < 10 ? 1 : 0 }) + " million lux hours by " + END + ".";
+    $("doseNote").textContent = "That adds up to " + d.toLocaleString("en", { maximumFractionDigits: d < 10 ? 1 : 0 }) + " million lux hours by " + END
+      + ". Published doses for a just-noticeable fade span about forty times, so read the year as uncertain by decades.";
     if (state.ready) { report(); render(); renderThumb(); placeLabels(); }
     fit();
   }
