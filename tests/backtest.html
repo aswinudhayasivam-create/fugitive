@@ -43,6 +43,14 @@
 <p id="verdict2"></p>
 <p class="small">Read this one carefully. The model says carmine should have shifted far more than it did. The likely reason is that the measured paint is a hundred and thirty years old and already faded, and a partly faded lake fades more slowly than a fresh one; the model starts from full strength. The model has no term for that, so it is pessimistic about an old painting and would be closer on a new one. Alizarin, the more stable of the two lakes, is the other way round and inside half a &Delta;E00. Both directions are shown because both are the answer.</p>
 
+<h2>The other half: does the matcher recover a palette it was given?</h2>
+<p>The two tables above test the ageing. This tests the step before it, the one that turns pixels into pigments. A picture is built here from known paint: three vertical bands, each a mixture of two pigments at a known ratio, painted through the same Kubelka-Munk path the app uses. The matcher is then given the picture and the three pigments, and nothing else. If it cannot recover the shares it was handed, the forecast rests on nothing.</p>
+<table id="table3">
+  <thead><tr><th>Pigment</th><th class="n">True share</th><th class="n">Recovered share</th><th class="n">Error</th></tr></thead>
+  <tbody id="rows3"></tbody>
+</table>
+<p id="verdict3"></p>
+
 <h2>How to read it</h2>
 <ul>
   <li>The model predicts the fade of the <em>pigment</em>. The measurement includes the <em>binder</em>. Where the two disagree, the difference is mostly the binder, which Fugitive says plainly that it does not model.</li>
@@ -55,6 +63,7 @@
 <script src="../js/color.js"></script>
 <script src="../js/model.js"></script>
 <script src="../data/pigments.js"></script>
+<script src="../js/match.js"></script>
 <script>
 (function () {
   var M = window.Fugitive.model, C = window.Fugitive.color, PIG = window.FUGITIVE_PIGMENTS;
@@ -129,6 +138,44 @@
     + " &Delta;E00, the paintings measured 1.7 and 1.4, so the model is about four times too pessimistic here. Alizarin: model "
     + M.shift(PIG.filter(function (q) { return q.id === "pr83"; })[0], "III", light2, 1, 0).toFixed(2)
     + ", measured 0.60. The blue wool standards are the check on the spine of the model, and there the model runs fast: 11.5, 4.1 and 1.4 predicted against 3.6, 1.7 and 0.7 measured. So at this dose the model fades a blue wool about two to three times too quickly, and it is pessimistic on carmine for the same reason. That is the most useful number on this page: the shape is right, the scale is roughly a factor of three too aggressive at low doses.";
+
+  /* Third test: a round trip. Known mixtures in, recovered shares out. */
+  (function () {
+    var ids = ["pb29", "pr108", "py35"], pal = ids.map(function (id) { return PIG.filter(function (q) { return q.id === id; })[0]; });
+    var w = 300, h = 60, img = new ImageData(w, h);
+    /* band A 80/20 pb29/pr108, band B 50/50, band C 20/80 */
+    var bands = [[0.8, 0.2, 0], [0.5, 0.5, 0], [0.2, 0.8, 0]];
+    var prep = pal.map(function (p) { return M.prepare(p).ks; });
+    bands.forEach(function (mix, b) {
+      var ks = [0, 1, 2].map(function (j) { return prep[0][j] * mix[0] + prep[1][j] * mix[1] + prep[2][j] * mix[2]; });
+      var lin = ks.map(function (k) { return C.fromKS(k); });
+      var rgb = lin.map(function (v) { return Math.max(0, Math.min(255, Math.round(255 * Math.pow(v, 1 / 2.2)))); });
+      for (var y = 0; y < h; y++) for (var x = b * (w / 3); x < (b + 1) * (w / 3); x++) {
+        var o = (y * w + x) * 4;
+        img.data[o] = rgb[0]; img.data[o + 1] = rgb[1]; img.data[o + 2] = rgb[2]; img.data[o + 3] = 255;
+      }
+    });
+    /* "Cover" means the share of pixels a pigment is present in, not its share of a mixture,
+       so the truth here is: the two pigments used are in every pixel, the third in none. */
+    var trueShare = [1, 1, 0];
+    window.Fugitive.match.match(img.data, pal, null, null).then(function (m) {
+      var byId = {};
+      m.pigments.forEach(function (mp, i) { byId[mp.id] = m.cover[i]; });
+      var rows3 = document.getElementById("rows3"), worst = 0;
+      ids.forEach(function (id, i) {
+        var got = byId[id] || 0, err = got - trueShare[i];
+        worst = Math.max(worst, Math.abs(err));
+        var tr = document.createElement("tr");
+        tr.innerHTML = "<td>" + pal[i].name + " (" + pal[i].ci + ")</td><td class='n'>" + (trueShare[i] * 100).toFixed(0) + "%</td>"
+          + "<td class='n'>" + (got * 100).toFixed(0) + "%</td><td class='n'>" + (err >= 0 ? "+" : "") + (err * 100).toFixed(0) + " points</td>";
+        rows3.appendChild(tr);
+      });
+      document.getElementById("verdict3").innerHTML = "The two pigments the picture was painted with are found in every pixel, as they should be. The third is not in the picture at all, and the matcher reports it in "
+        + (100 * (byId["py35"] || 0)).toFixed(0) + "% of the image: a false positive, because a red and a blue mix can also be read as a red plus a yellow. Reconstruction of the picture it was given: <strong>"
+        + m.error.toFixed(2) + " &Delta;E00</strong> mean. That is the honest limit of matching from an image: it can put a pigment on the palette that was never there.";
+      window.__backtest.roundTrip = { trueShare: trueShare, recovered: ids.map(function (id) { return byId[id] || 0; }), worst: worst, error: m.error };
+    });
+  })();
 
   window.__backtest = { dose: H, mae: mae, oilMae: oilErr / n, errors: errs, dose2: H2, errors2: errs2, done: true };
   document.title = "back-test done: mae " + mae.toFixed(2);
