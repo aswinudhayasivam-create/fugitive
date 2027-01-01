@@ -87,6 +87,23 @@
   }
   function hush() { $("notice").hidden = true; undo = null; fit(); }
   $("noticeClose").onclick = hush;
+  /* The palette is the one thing that makes the forecast true, so say so until it has been set. */
+  function palettePrompt() {
+    var seen = false;
+    try { seen = localStorage.getItem("fugitive.prompt.v1") === "hidden"; } catch (e) { seen = false; }
+    $("palettePrompt").hidden = seen || state.touched;
+  }
+  $("promptPalette").onclick = function () { $("paletteBtn").click(); };
+  function firstRun() {
+    var done = false;
+    try { done = localStorage.getItem("fugitive.step1.v1") === "done"; } catch (e) { done = false; }
+    if (done || state.touched || $("paletteDlg").open) return;
+    $("paletteBtn").click();
+  }
+  $("promptHide").onclick = function () {
+    $("palettePrompt").hidden = true;
+    try { localStorage.setItem("fugitive.prompt.v1", "hidden"); } catch (e) { /* private windows */ }
+  };
   $("noticeAct").onclick = function () { var f = undo; hush(); if (f) f(); };
 
   /* ------------------------------------------------------------ opening an image */
@@ -166,7 +183,45 @@
     state.swaps.forEach(function (id) { if (!m.pigments.some(function (p) { return p.id === id; })) state.swaps.delete(id); });
     if (state.where && !m.pigments.some(function (p) { return p.id === state.where; })) setView("later");
     $("app").classList.remove("busy"); $("cardBtn").disabled = false; $("heatBtn").disabled = false;
+    state.repaintMatch = null; $("repaintBtn").hidden = false;
     refresh();
+  }
+  /* The same work with every fugitive pigment swapped for a more stable one. */
+  function repaintPalette() {
+    var out = [], seen = {};
+    state.pigments.filter(function (p) { return p.on; }).forEach(function (p) {
+      var s = p.rating !== "I" ? substitute(p) : null;
+      var use = s ? byId(s.id) : p;
+      if (!seen[use.id]) { seen[use.id] = 1; out.push(use); }
+    });
+    return out;
+  }
+  function repaintKey() {
+    return state.pigments.filter(function (p) { return p.on; }).map(function (p) { return p.id + ":" + p.rating; }).join(",") + "|" + (state.image ? state.image.w : 0);
+  }
+  async function toggleRepaint() {
+    if (!state.ready) return;
+    if (state.view === "repaint") { setView("later"); return; }
+    if (!state.repaintMatch || state.repaintKey !== repaintKey()) {
+      $("summary").textContent = "Matching the repaint with more stable pigments.";
+      state.repaintMatch = await X.match(state.image.data, repaintPalette(), null, null);
+      state.repaintKey = repaintKey();
+    }
+    state.view = "repaint"; state.where = null;
+    setSplit(50);
+    $("repaintBtn").setAttribute("aria-pressed", "true");
+    $("heatBtn").setAttribute("aria-pressed", false); $("legend").hidden = true;
+    drawTodayAged(); render(true); report(); placeLabels();
+  }
+  function agedRepaint(year) {
+    var m = state.repaintMatch;
+    return X.age(m, m.pigments.map(function (p) { return M.fraction(effectiveRating(byId(p.id)), state.light, year - START); }), true);
+  }
+  function drawTodayAged() {
+    if (!state.ready) return;
+    var c = $("today"), g = context(c), d = g.createImageData(state.image.w, state.image.h);
+    X.paint(state.image.data, d.data, aged(state.year, true));
+    g.putImageData(d, 0, 0);
   }
   function aged(year, skipDelta) {
     return X.age(state.match, state.match.pigments.map(function (p) { return M.fraction(effectiveRating(byId(p.id)), state.light, year - START); }), skipDelta);
@@ -199,7 +254,8 @@
     }
   }
   function paintInto(src, out, a) {
-    if (state.view === "heat") paintHeat(src, out, a.delta);
+    if (state.view === "repaint") X.paint(src, out, agedRepaint(state.year));
+    else if (state.view === "heat") paintHeat(src, out, a.delta);
     else if (state.view === "where") paintWhere(src, out, state.where);
     else X.paint(src, out, a);
   }
@@ -227,6 +283,7 @@
     var g = context($("later")), d = g.createImageData(state.image.w, state.image.h);
     paintInto(state.image.data, d.data, aged(state.year, state.view !== "heat"));
     g.putImageData(d, 0, 0);
+    if (state.view === "repaint") drawTodayAged();
   }
   function renderThumb() {
     var s = state.small, g = context(s.work), d = g.createImageData(s.w, s.h), c = $("heatThumb"), q = context(c);
@@ -253,6 +310,12 @@
     var short = w < 560;
     l.textContent = short ? (w < 380 ? "Today" : "As it is today") : "Covered: as it is today";
     if (state.ready) {
+      if (state.view === "repaint") {
+        l.textContent = short ? "As painted, " + state.year : "As painted, in " + state.year;
+        r.textContent = short ? "Repainted, " + state.year : "Repainted with stable pigments, " + state.year;
+        l.style.visibility = r.style.visibility = "visible";
+        return;
+      }
       r.textContent = state.view === "heat" ? (short ? "Heat map, " + state.year : "Heat map: change by " + state.year)
         : state.view === "where" ? (short ? byId(state.where).name : "Where " + byId(state.where).name.toLowerCase() + " is")
         : short ? "In " + state.year : "Exposed: in " + state.year;
@@ -269,6 +332,10 @@
   }
   var savedSplit = 47;
   function setView(v, id) {
+    if (state.view === "repaint" && v !== "repaint") {
+      context($("today")).drawImage(state.image.canvas, 0, 0);
+      $("repaintBtn").setAttribute("aria-pressed", "false");
+    }
     if (state.view === "later" && v !== "later") { savedSplit = state.split; setSplit(0); }
     else if (state.view !== "later" && v === "later" && state.split === 0) setSplit(savedSplit);
     state.view = v; state.where = v === "where" ? id : null;
@@ -279,6 +346,7 @@
     placeLabels(); render(true); markRows();
   }
   $("heatBtn").onclick = function () { setView(state.view === "heat" ? "later" : "heat"); };
+  $("repaintBtn").onclick = toggleRepaint;
 
   function dragSplit(el) {
     var from = null, live = false;
@@ -526,6 +594,8 @@
     /* Choosing a ready-made palette is a choice too, except when it is simply the default put back. */
     state.touched = !(draftPreset === "sample" || (draftPreset === "all" && !state.pigments.some(function (p) { return p.custom || isEdited(p); })));
     if (state.touched) savePalette(); else clearSaved();
+    try { localStorage.setItem("fugitive.step1.v1", "done"); } catch (e) { /* private windows */ }
+    palettePrompt();
     rematch();
   });
 
@@ -608,7 +678,7 @@
   var saved = loadPalette();
   if (saved) { state.pigments = saved; state.preset = null; state.touched = true; } else state.pigments = freshPalette("sample");
   setSplit(47);
-  decode(window.FUGITIVE_SAMPLE).then(function (img) { setImage(img, "sample", true); setYear(state.year); refresh(); rematch(); });
+  decode(window.FUGITIVE_SAMPLE).then(function (img) { setImage(img, "sample", true); setYear(state.year); refresh(); rematch(); palettePrompt(); setTimeout(firstRun, 400); });
   window.addEventListener("resize", fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 })();

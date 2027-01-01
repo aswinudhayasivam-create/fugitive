@@ -18,10 +18,17 @@
       <p class="file" id="fileName"></p>
       <div class="acts">
         <button type="button" id="openBtn">Open your image</button>
+        <button type="button" id="repaintBtn" aria-pressed="false" hidden>Repaint</button>
         <button type="button" id="cardBtn">Make archive card</button>
       </div>
       <input type="file" id="fileInput" accept="image/*" hidden>
     </header>
+
+    <div class="notice prompt" id="palettePrompt" hidden>
+      <p>The forecast is only as good as the palette. Confirm the paints you actually used and the match gets much closer.</p>
+      <button type="button" id="promptPalette">Confirm your paints</button>
+      <button type="button" id="promptHide">Hide</button>
+    </div>
 
     <div class="notice" id="notice" role="status" hidden>
       <p id="noticeText"></p>
@@ -97,7 +104,7 @@
     <ul class="rows" id="weak"></ul>
     <h3 class="sub" id="stableTitle"></h3>
     <ul class="rows tight" id="stable"></ul>
-    <div class="foot"><p id="tally"></p><button type="button" id="paletteBtn">Edit palette</button></div>
+    <div class="foot"><p id="tally"></p><button type="button" id="paletteBtn">Confirm your paints</button></div>
   </section>
 </div>
 
@@ -105,8 +112,9 @@
 
 <dialog id="paletteDlg" aria-labelledby="palTitle">
   <form method="dialog" id="paletteForm">
-    <div class="dhead"><h2 id="palTitle">Palette</h2><button type="button" data-close>Close</button></div>
+    <div class="dhead"><h2 id="palTitle">Confirm your paints</h2><button type="button" data-close>Close</button></div>
     <div class="dbody">
+      <p class="step">Step 1 of 2. The forecast is only as good as the palette, so this comes first. Tick the paints you used, or start from a ready-made set, then match.</p>
       <p>Tick the paints you used. Colours are matched only to ticked pigments, so a true list gives a truer forecast. Change a colour or a rating if your tube says otherwise.</p>
       <div class="presets" id="presets" role="group" aria-label="Start from a ready-made palette"></div>
       <ul class="pal" id="palList"></ul>
@@ -126,9 +134,9 @@
     <h3>Fading</h3>
     <p>Each ASTM rating is tied to steps of the blue wool scale, and each step has a published dose of light that causes a just noticeable fade. The table shows those doses in million lux hours.</p>
     <div class="scroll"><table id="doseTable"></table></div>
-    <p>Loss follows a curve: quick at first, slower as less colour is left. One step shifts a typical tint by about 1.7 ΔE, and about 96% of the colour is gone after 30 steps.</p>
+    <p>Loss follows a curve: quick at first, slower as less colour is left. One step shifts a typical tint by about 1.7 ΔE00, the usual size of a just noticeable difference, and about 96% of the colour is gone after 30 steps.</p>
     <h3>Reading ΔE</h3>
-    <p>ΔE is a distance between two colours. Under 2 is hard to see, 8 is plain, and over 24 is the worst band in the ASTM test. As in that test, the figures are for each pigment thinned with white to a mid tone, where fading shows soonest. Full-strength paint changes less.</p>
+    <p>ΔE is a distance between two colours, here the CIE 2000 formula (ΔE00). Under about 1 is invisible, 2 is noticeable side by side, and 8 is plainly a different colour. The ASTM categories themselves are defined in the older ΔE*ab, so a pigment's category and its projected shift are not on the same ruler: read the shift as a size, not as a category. As in the ASTM test, the figures are for each pigment thinned with white to a mid tone, where fading shows soonest. Full-strength paint changes less.</p>
     <h3>What it leaves out</h3>
     <ul>
       <li>Darkening, yellowing oil or varnish, dirt, cracking, damp and air pollution.</li>

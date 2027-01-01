@@ -92,7 +92,7 @@
     g.font = "500 40px " + LABEL;
     y = Math.max(y + 70, H - M - 250);
     y = wrap(g, d.light, M, y, W - 2 * M, 54);
-    y = wrap(g, "This is a model built from pigment ratings, not a measurement of this painting. Pigments were matched by colour from an image, not identified by analysis. Ratings marked estimated have no agreed ASTM category. Shift is ΔE*ab for each pigment thinned with white.", M, y + 10, W - 2 * M, 54);
+    y = wrap(g, "This is a model built from pigment ratings, not a measurement of this painting. Pigments were matched by colour from an image, not identified by analysis. Ratings marked estimated have no agreed ASTM category. Shift is CIEDE2000 for each pigment thinned with white.", M, y + 10, W - 2 * M, 54);
     g.font = "800 40px " + PLATE; g.textAlign = "right"; g.fillText("Fugitive", W - M, H - M + 40);
     return c;
   }

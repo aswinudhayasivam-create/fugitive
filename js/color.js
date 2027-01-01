@@ -59,11 +59,40 @@
   }
   function fromKS(q) { return 1 + q - Math.sqrt(q * q + 2 * q); }
 
+
+  /* CIE 2000 colour difference. Every figure the app reports uses this. */
+  function deltaE2000(lab1, lab2) {
+    var L1 = lab1[0], a1 = lab1[1], b1 = lab1[2], L2 = lab2[0], a2 = lab2[1], b2 = lab2[2];
+    var C1 = Math.hypot(a1, b1), C2 = Math.hypot(a2, b2), Cb = (C1 + C2) / 2;
+    var G = 0.5 * (1 - Math.sqrt(Math.pow(Cb, 7) / (Math.pow(Cb, 7) + Math.pow(25, 7))));
+    var a1p = (1 + G) * a1, a2p = (1 + G) * a2;
+    var C1p = Math.hypot(a1p, b1), C2p = Math.hypot(a2p, b2);
+    var h1p = (a1p === 0 && b1 === 0) ? 0 : (Math.atan2(b1, a1p) * 180 / Math.PI + 360) % 360;
+    var h2p = (a2p === 0 && b2 === 0) ? 0 : (Math.atan2(b2, a2p) * 180 / Math.PI + 360) % 360;
+    var dLp = L2 - L1, dCp = C2p - C1p, dhp;
+    if (C1p * C2p === 0) dhp = 0;
+    else { dhp = h2p - h1p; if (dhp > 180) dhp -= 360; else if (dhp < -180) dhp += 360; }
+    var dHp = 2 * Math.sqrt(C1p * C2p) * Math.sin(dhp * Math.PI / 360);
+    var Lbp = (L1 + L2) / 2, Cbp = (C1p + C2p) / 2, hbp;
+    if (C1p * C2p === 0) hbp = h1p + h2p;
+    else if (Math.abs(h1p - h2p) <= 180) hbp = (h1p + h2p) / 2;
+    else if (h1p + h2p < 360) hbp = (h1p + h2p + 360) / 2;
+    else hbp = (h1p + h2p - 360) / 2;
+    var T = 1 - 0.17 * Math.cos((hbp - 30) * Math.PI / 180) + 0.24 * Math.cos(2 * hbp * Math.PI / 180)
+      + 0.32 * Math.cos((3 * hbp + 6) * Math.PI / 180) - 0.20 * Math.cos((4 * hbp - 63) * Math.PI / 180);
+    var dTheta = 30 * Math.exp(-Math.pow((hbp - 275) / 25, 2));
+    var RC = 2 * Math.sqrt(Math.pow(Cbp, 7) / (Math.pow(Cbp, 7) + Math.pow(25, 7)));
+    var SL = 1 + (0.015 * Math.pow(Lbp - 50, 2)) / Math.sqrt(20 + Math.pow(Lbp - 50, 2));
+    var SC = 1 + 0.045 * Cbp, SH = 1 + 0.015 * Cbp * T;
+    var RT = -Math.sin(2 * dTheta * Math.PI / 180) * RC;
+    return Math.sqrt(Math.pow(dLp / SL, 2) + Math.pow(dCp / SC, 2) + Math.pow(dHp / SH, 2) + RT * (dCp / SC) * (dHp / SH));
+  }
+
   F.color = {
     DECODE: DECODE, ENCODE: ENCODE, ENC_N: ENC_N,
     encode: encode, decode: decode,
     hexToRgb: hexToRgb, hexToLinear: hexToLinear, linearToHex: linearToHex,
-    linearToLab: linearToLab, deltaE: deltaE, luminance: luminance,
+    linearToLab: linearToLab, deltaE: deltaE, deltaE2000: deltaE2000, luminance: luminance,
     toKS: toKS, fromKS: fromKS
   };
 })(typeof window !== "undefined" ? window : globalThis);

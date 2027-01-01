@@ -19,6 +19,7 @@ Images are processed in the browser. The app contains no upload, analytics or ot
 - **Year slider**: drag it, or use the arrow keys.
 - **Heat map**: shows what dies first, for the chosen year. Move the slider to watch areas light up in order.
 - **Light**: pick a place, or type your own lux, hours and ultraviolet setting.
+- **Repaint**: shows the work as painted beside the same work repainted in the more stable pigments, both at the chosen year.
 - **Pigment report**: select a pigment to see where its rating came from, the likely range, where it was found in the image, and what happens if you swap it for a more stable one. "I did not use this" takes it off the palette and matches again.
 - **Edit palette**: tick the paints you used, change a colour or rating, or add your own. This is the best way to improve the forecast.
 - **Archive card**: an A4 card with the work today, the work in 2077, the palette and the ratings. Print it, save it as a PDF from the print window, or save a PNG.
@@ -36,12 +37,12 @@ Images are processed in the browser. The app contains no upload, analytics or ot
    | IV, poor | 2 to 3 | 1.7 | 0.95 |
    | V, very poor | 1 | 0.3 | 0.22 |
 
-3. **Loss.** Colour lost = 1 − exp(−0.11 × dose ÷ dose to a just noticeable fade). The 0.11 is set so that one step shifts a typical tint by about 1.7 ΔE, a figure used in conservation research for "just noticeable". (That figure is in the newer ΔE00 unit; the app uses the older ΔE*ab, so it is approximate.) It leaves about 4% of the colour after 30 steps, which the same institute gives as a cautious figure for almost total fading.
+3. **Loss.** Colour lost = 1 − exp(−0.19 × dose ÷ dose to a just noticeable fade). The 0.19 is set so that one step shifts a typical tint by about 1.7 ΔE00, the figure used in conservation research for a just noticeable difference. It leaves about 4% of the colour after 30 steps, which the same institute gives as a cautious figure for almost total fading.
 4. **Colour.** Paint is mixed with single-constant Kubelka-Munk theory on red, green and blue. As a pigment fades, its absorption falls towards that of a pale ground.
 
-With the default light, pigments rated I shift by less than 0.1 ΔE by 2077. Pigments rated V shift by more than 50 ΔE.
+With the default light, pigments rated I shift by less than 0.1 ΔE00 by 2077. Pigments rated V shift by more than 30 ΔE00.
 
-**About ΔE.** Shifts are CIE 1976 ΔE*ab, the measure ASTM D4303 uses for its rating limits. As in that test, each pigment is thinned with white to about 40% reflectance, where fading shows soonest. Pigments already lighter than that are used neat.
+**About ΔE.** Every shift the app reports is CIEDE2000 (ΔE00). The ASTM categories are themselves defined in the older ΔE*ab, so a category and a projected shift are not on the same ruler; the shift is a perceptual size, not a category. As in the ASTM test, each pigment is thinned with white to about 40% reflectance, where fading shows soonest. Pigments already lighter than that are used neat.
 
 **The match between ASTM ratings and blue wool steps is a working assumption.** ASTM does not publish one. The Canadian Conservation Institute ties category I to blue wool 7 and 8. Categories III, IV and V follow the comparison table in Wikipedia's article on lightfastness, and II takes the one step left between them.
 
