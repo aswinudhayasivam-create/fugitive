@@ -6,7 +6,8 @@
  *
  * H0 is the dose that causes a just noticeable fade, published by the Canadian
  * Conservation Institute for each blue wool number. k is set so that one such step shifts
- * a typical tint by about 1.7 units of CIEDE2000 Delta E, the usual value for "just noticeable".
+ * a typical tint by about 1.7 units of Delta E*ab (grey scale grade 4), the usual value for a
+ * just noticeable fade. Reported shifts use CIEDE2000, where the same step is about 1.0.
  * It also leaves about 4% of the colour after 30 steps, which is the dose the same source
  * gives as a cautious figure for almost total fading.
  *
@@ -17,7 +18,7 @@
   "use strict";
   var F = root.Fugitive = root.Fugitive || {}, C = F.color;
 
-  var END_YEAR = 2077, DAYS = 365, K = 0.19;
+  var END_YEAR = 2077, DAYS = 365, K = 0.11;
   var DEFAULT_LIGHT = { lux: 150, hours: 8, uv: false };
 
   /* Million lux hours to a just noticeable fade, blue wool 1 to 8 (CCI, Table 4). */

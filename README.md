@@ -37,7 +37,7 @@ Images are processed in the browser. The app contains no upload, analytics or ot
    | IV, poor | 2 to 3 | 1.7 | 0.95 |
    | V, very poor | 1 | 0.3 | 0.22 |
 
-3. **Loss.** Colour lost = 1 − exp(−0.19 × dose ÷ dose to a just noticeable fade). The 0.19 is set so that one step shifts a typical tint by about 1.7 ΔE00, the figure used in conservation research for a just noticeable difference. It leaves about 4% of the colour after 30 steps, which the same institute gives as a cautious figure for almost total fading.
+3. **Loss.** Colour lost = 1 − exp(−0.11 × dose ÷ dose to a just noticeable fade). The 0.11 is set so that one step shifts a typical tint by about 1.7 ΔE*ab, which is grey scale grade 4, the definition of a just noticeable fade used with the blue wools. On the CIEDE2000 scale the app reports, that same step is about 1.0. It leaves about 4% of the colour after 30 steps, which the same institute gives as a cautious figure for almost total fading.
 4. **Colour.** Paint is mixed with single-constant Kubelka-Munk theory on red, green and blue. As a pigment fades, its absorption falls towards that of a pale ground.
 
 With the default light, pigments rated I shift by less than 0.1 ΔE00 by 2077. Pigments rated V shift by more than 30 ΔE00.

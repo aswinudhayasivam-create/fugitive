@@ -59,7 +59,9 @@
   check("The default dose is 21.9 million lux hours", Math.abs(M.dose(L, 50) - 21.9) < 1e-9);
   var step = ["py35", "pr83", "nr4", "pr90", "pb29", "pg7", "pv3", "bs", "ny24", "pv19", "nb1"].map(function (id) { return M.shift(get(id), "III", L, M.ratingDose("III", false) / M.dose(L, 1)); });
   var mean = step.reduce(function (a, b) { return a + b; }) / step.length;
-  check("One just-noticeable step averages about 1.7 Delta E", Math.abs(mean - 1.7) < 0.15, mean.toFixed(2));
+  /* The 1.7 figure is Delta E*ab (grey scale grade 4); every reported shift is CIEDE2000,
+     where the same step comes out at about 1.0. */
+  check("One just-noticeable step averages about 1.0 in CIEDE2000", Math.abs(mean - 1.0) < 0.15, mean.toFixed(2));
 
   section("Matching and heat map on a test chart");
   /* A chart of known paints: each column is one pigment, from nearly full strength to a pale tint. */
