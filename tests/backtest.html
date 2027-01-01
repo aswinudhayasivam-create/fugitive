@@ -24,7 +24,7 @@
 <p class="lede">Every other number in Fugitive comes from published ratings. This page checks the model against a published <em>measurement</em>: a dose of light that was actually applied, and a colour change that was actually measured with a spectrophotometer.</p>
 
 <h2>The test</h2>
-<p>Pintus, Wei, Schreiner and colleagues, <em>The effect of new LED lighting systems on the colour of modern paints</em>, Scientific Reports 11, 22434 (2021), <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8599686/">PMC8599686</a>. Four inorganic pigments were milled into three binders, applied to glass slides, and exposed for 5,000 hours at 3,000 lux in three lighting booths. Colour was measured before and after with UV/Vis/NIR spectrophotometry and reported as &Delta;E*ab (CIE 1976), the same ruler the ASTM categories use.</p>
+<p>Pintus, Szab&oacute;, Gazdag-K&eacute;ri, T&oacute;th and colleagues, <em>The effect of new LED lighting systems on the colour of modern paints</em>, Scientific Reports 11, <strong>22375</strong> (2021), doi <a href="https://doi.org/10.1038/s41598-021-01836-9">10.1038/s41598-021-01836-9</a>. Four inorganic pigments were milled into acrylic, alkyd and linseed oil binders, applied to glass slides, and exposed for 5,000 hours at 3,000 lux in three lighting booths: two LEDs, at 420 nm and 460 nm, and an incandescent halogen. Colour was measured before and after with UV/Vis/NIR spectrophotometry and reported as &Delta;E*ab (CIE 1976), the same ruler the ASTM categories use.</p>
 <p>Dose: 3,000 lux &times; 5,000 hours = <strong>15 million lux hours</strong>. That is the number fed to the model below.</p>
 
 <h2>The result</h2>
@@ -35,7 +35,7 @@
 <p id="verdict"></p>
 
 <h2>A fugitive pigment, measured in a real painting</h2>
-<p>The first table tests the easy end: stable inorganics. This one tests what the app is for. Cezanne's watercolours at the Museum of Modern Art were micro-fade tested: a 550 &micro;m spot, a 3000 K LED, 600 seconds, a total exposure of <strong>1.65 Mlx&middot;h</strong>, with the colour change read as &Delta;E00 and blue wool standards run in the same session. Source: Beltran, Salvant, Walton et al., <em>Realizing sensations: analyzing Paul Cezanne's watercolors and assessing their light sensitivity with microfade testing</em>, npj Heritage Science 11 (2023), <a href="https://www.nature.com/articles/s40494-023-00879-7">s40494-023-00879-7</a>, Table 1.</p>
+<p>The first table tests the easy end: stable inorganics. This one tests what the app is for. Cezanne's watercolours at the Museum of Modern Art were micro-fade tested: a 550 &micro;m spot, a 3000 K LED, 600 seconds, a total exposure of <strong>1.65 Mlx&middot;h</strong>, with the colour change read as &Delta;E00 and blue wool standards run in the same session. Source: Haddad, Neufeld and Martins, <em>Realizing sensations: analyzing Paul Cezanne's watercolors and assessing their light sensitivity with microfade testing</em>, npj Heritage Science 11, <strong>39</strong> (2023), doi <a href="https://doi.org/10.1186/s40494-023-00879-7">10.1186/s40494-023-00879-7</a>, Table 1.</p>
 <table id="table2">
   <thead><tr><th>Sample</th><th class="n">Model, &Delta;E00</th><th class="n">Measured, &Delta;E00</th><th class="n">Error</th></tr></thead>
   <tbody id="rows2"></tbody>
@@ -47,7 +47,7 @@
 <ul>
   <li>The model predicts the fade of the <em>pigment</em>. The measurement includes the <em>binder</em>. Where the two disagree, the difference is mostly the binder, which Fugitive says plainly that it does not model.</li>
   <li>All four pigments are ASTM category I, so the model expects almost nothing to happen to any of them. In acrylic and alkyd that is close to what was measured. In linseed oil it is not: the oil itself yellowed and darkened, and the paper attributes most of that change to the binder.</li>
-  <li>The paper's cadmium yellow is PY37. This palette carries cadmium yellow as PY35, a different compound, so that row is left out rather than borrowed.</li>
+  <li>The paper studied four pigments. Its cadmium yellow is PY37; this palette carries cadmium yellow as PY35, a different compound, so that row is left out rather than borrowed, and three pigments are compared.</li>
   <li>Model figures are the app's own code (<code>F.model.shiftAB</code>), at the pigment's published rating, in the tint the ASTM test uses. Measured figures are the mean of the three lighting systems in the paper's Table 2.</li>
 </ul>
 <p class="small">This page is a check, not a claim of accuracy. One test, four pigments, one dose. <a href="../index.html">Back to Fugitive</a></p>
