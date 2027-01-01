@@ -91,4 +91,9 @@ This list is taken from `data/pigments.js`, which the app reads. Numbers in brac
 - [19] describes the 40% reflectance tint used in ASTM tests.
 - [18] uses 1.7 as a just noticeable colour difference.
 
+22. Study on conservation aspects using LED technology for museum lighting, Energy Procedia 78 (2015) 1347-1352. G. Piccablotto, C. Aghemo, A. Pellegrino, P. Iacomussi, M. Radis. Table 3 gives the measured light dose for a just noticeable fade (Delta E*ab = 1) of blue wool ISO1 and ISO2 under five white LEDs and a halogen lamp. Read in full. https://doi.org/10.1016/j.egypro.2015.11.152
+23. Wavelength-dependent fading of artists' pigments, Studies in Conservation 39 supplement 2 (1994). D. Saunders and J. Kirby. Abstract read: for blue pigments and ISO blue wool standards 1-3, radiation in the blue region is not necessarily the most damaging. https://doi.org/10.1179/sic.1994.39.supplement-2.190
+24. The effect of new LED lighting systems on the colour of modern paints, Scientific Reports 11, 22375 (2021). V. Pintus and others. Used for the back-test at 15 Mlx h. Read in full. https://doi.org/10.1038/s41598-021-01836-9
+25. Realizing sensations: analyzing Paul Cezanne's watercolors and assessing their light sensitivity with microfade testing, npj Heritage Science 11, 39 (2023). A. Haddad, L. Neufeld, A. Martins. Table 1 used for the back-test at 1.65 Mlx h. Read in full. https://doi.org/10.1186/s40494-023-00879-7
+
 All sources were read on 1 January 2027.
