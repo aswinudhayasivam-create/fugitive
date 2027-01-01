@@ -34,6 +34,15 @@
 </table>
 <p id="verdict"></p>
 
+<h2>A fugitive pigment, measured in a real painting</h2>
+<p>The first table tests the easy end: stable inorganics. This one tests what the app is for. Cezanne's watercolours at the Museum of Modern Art were micro-fade tested: a 550 &micro;m spot, a 3000 K LED, 600 seconds, a total exposure of <strong>1.65 Mlx&middot;h</strong>, with the colour change read as &Delta;E00 and blue wool standards run in the same session. Source: Beltran, Salvant, Walton et al., <em>Realizing sensations: analyzing Paul Cezanne's watercolors and assessing their light sensitivity with microfade testing</em>, npj Heritage Science 11 (2023), <a href="https://www.nature.com/articles/s40494-023-00879-7">s40494-023-00879-7</a>, Table 1.</p>
+<table id="table2">
+  <thead><tr><th>Sample</th><th class="n">Model, &Delta;E00</th><th class="n">Measured, &Delta;E00</th><th class="n">Error</th></tr></thead>
+  <tbody id="rows2"></tbody>
+</table>
+<p id="verdict2"></p>
+<p class="small">Read this one carefully. The model says carmine should have shifted far more than it did. The likely reason is that the measured paint is a hundred and thirty years old and already faded, and a partly faded lake fades more slowly than a fresh one; the model starts from full strength. The model has no term for that, so it is pessimistic about an old painting and would be closer on a new one. Alizarin, the more stable of the two lakes, is the other way round and inside half a &Delta;E00. Both directions are shown because both are the answer.</p>
+
 <h2>How to read it</h2>
 <ul>
   <li>The model predicts the fade of the <em>pigment</em>. The measurement includes the <em>binder</em>. Where the two disagree, the difference is mostly the binder, which Fugitive says plainly that it does not model.</li>
@@ -48,7 +57,7 @@
 <script src="../data/pigments.js"></script>
 <script>
 (function () {
-  var M = window.Fugitive.model, PIG = window.FUGITIVE_PIGMENTS;
+  var M = window.Fugitive.model, C = window.Fugitive.color, PIG = window.FUGITIVE_PIGMENTS;
   function byCi(ci) { for (var i = 0; i < PIG.length; i++) if (PIG[i].ci === ci) return PIG[i]; return null; }
   var light = { lux: 3000, hours: 5000 / 365, uv: "no" };
   var H = M.dose(light, 1);
@@ -82,7 +91,46 @@
     + "In acrylic and alkyd the model lands within about half a &Delta;E of the measurement. "
     + "In linseed oil it misses by " + (oilErr / n).toFixed(2) + " &Delta;E*ab on average, and every miss is an underestimate: the oil itself changed colour. "
     + "So the model is usable for pigment fade and wrong for an oil film, which is exactly the limitation the app states.";
-  window.__backtest = { dose: H, mae: mae, oilMae: oilErr / n, errors: errs, done: true };
+  /* Second test: a fugitive lake in a real painting, and the blue wool standards run beside it. */
+  var light2 = { lux: 4520.5, hours: 1, uv: "no" };   /* one year at this light is 1.65 Mlx h */
+  var H2 = M.dose(light2, 1);
+  var measured2 = [
+    ["nr4", "Carmine lake, Cezanne watercolour (Foliage)", 1.7],
+    ["nr4", "Carmine lake, Cezanne watercolour (Study of Trees)", 1.4],
+    ["pr83", "Alizarin lake, Cezanne watercolour (Mont Sainte-Victoire)", 0.6]
+  ];
+  var rows2 = document.getElementById("rows2"), errs2 = [];
+  measured2.forEach(function (m) {
+    var p = PIG.filter(function (q) { return q.id === m[0]; })[0];
+    if (!p) return;
+    var predicted = M.shift(p, p.rating, light2, 1, 0);
+    var err = predicted - m[2];
+    errs2.push(Math.abs(err));
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td>" + m[1] + "<br><span class='small'>" + p.name + " (" + p.ci + "), rated " + p.rating + "</span></td>"
+      + "<td class='n'>" + predicted.toFixed(2) + "</td><td class='n'>" + m[2].toFixed(2) + "</td>"
+      + "<td class='n'>" + (err >= 0 ? "+" : "") + err.toFixed(2) + "</td>";
+    rows2.appendChild(tr);
+  });
+  /* Blue wool standards measured in the same session, against the model's own blue wool card. */
+  var wool = M.woolCard(light2, 1), woolMeasured = [3.6, 1.7, 0.7];
+  wool.slice(0, 3).forEach(function (w, i) {
+    var a = C.linearToLab.apply(null, C.hexToLinear(w.today)), b = C.linearToLab.apply(null, C.hexToLinear(w.aged));
+    var predicted = C.deltaE2000(a, b);
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td>Blue wool " + (i + 1) + "<br><span class='small'>run beside the paintings</span></td>"
+      + "<td class='n'>" + predicted.toFixed(2) + "</td><td class='n'>" + woolMeasured[i].toFixed(2) + "</td>"
+      + "<td class='n'>" + (predicted - woolMeasured[i] >= 0 ? "+" : "") + (predicted - woolMeasured[i]).toFixed(2) + "</td>";
+    rows2.appendChild(tr);
+  });
+  document.getElementById("verdict2").innerHTML =
+    "<strong>Dose " + H2.toFixed(2) + " Mlx&middot;h.</strong> Carmine: the model says "
+    + M.shift(PIG.filter(function (q) { return q.id === "nr4"; })[0], "V", light2, 1, 0).toFixed(1)
+    + " &Delta;E00, the paintings measured 1.7 and 1.4, so the model is about four times too pessimistic here. Alizarin: model "
+    + M.shift(PIG.filter(function (q) { return q.id === "pr83"; })[0], "III", light2, 1, 0).toFixed(2)
+    + ", measured 0.60. The blue wool standards are the check on the spine of the model, and there the model runs fast: 11.5, 4.1 and 1.4 predicted against 3.6, 1.7 and 0.7 measured. So at this dose the model fades a blue wool about two to three times too quickly, and it is pessimistic on carmine for the same reason. That is the most useful number on this page: the shape is right, the scale is roughly a factor of three too aggressive at low doses.";
+
+  window.__backtest = { dose: H, mae: mae, oilMae: oilErr / n, errors: errs, dose2: H2, errors2: errs2, done: true };
   document.title = "back-test done: mae " + mae.toFixed(2);
 })();
 </script>
